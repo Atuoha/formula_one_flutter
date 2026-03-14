@@ -10,8 +10,10 @@ class RaceScreen extends StatefulWidget {
   RaceScreenState createState() => RaceScreenState();
 }
 
-class RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMixin {
+class RaceScreenState extends State<RaceScreen> with TickerProviderStateMixin {
   late AnimationController controller;
+  late AnimationController panelController;
+  late Animation<Offset> panelOffset;
   Driver? selectedDriver;
   bool isPlaying = true;
 
@@ -19,15 +21,32 @@ class RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMi
   void initState() {
     super.initState();
     selectedDriver = mockDrivers.first;
+    
     controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 15),
     )..repeat();
+
+    panelController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+
+    panelOffset = Tween<Offset>(
+      begin: const Offset(0, 1),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: panelController,
+      curve: Curves.easeOutBack,
+    ));
+
+    panelController.forward();
   }
 
   @override
   void dispose() {
     controller.dispose();
+    panelController.dispose();
     super.dispose();
   }
 
@@ -43,9 +62,13 @@ class RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMi
   }
 
   void selectDriver(Driver driver) {
+    if (selectedDriver?.id == driver.id) return;
+    
     setState(() {
       selectedDriver = driver;
     });
+    panelController.reset();
+    panelController.forward();
   }
 
   @override
@@ -82,7 +105,11 @@ class RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMi
                   ),
                 ),
               ),
-              if (selectedDriver != null) buildBottomPanel(),
+              if (selectedDriver != null)
+                SlideTransition(
+                  position: panelOffset,
+                  child: buildBottomPanel(),
+                ),
             ],
           ),
         ),
@@ -206,7 +233,7 @@ class RaceScreenState extends State<RaceScreen> with SingleTickerProviderStateMi
               height: 180,
               child: Container(
                 width: 150,
-                color: selectedDriver!.teamColor,
+                color: Colors.transparent,
                 child: Image.asset(selectedDriver!.photoAsset, fit: BoxFit.cover),
               ),
             ),

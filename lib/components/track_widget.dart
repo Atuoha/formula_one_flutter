@@ -70,6 +70,9 @@ class TrackWidget extends StatelessWidget {
           }
         }
 
+        // Finish line position
+        Tangent? startTangent = metric.getTangentForOffset(0);
+
         return Stack(
           children: [
             CustomPaint(
@@ -79,6 +82,16 @@ class TrackWidget extends StatelessWidget {
                 driverProgresses: driverPositions,
               ),
             ),
+            if (startTangent != null)
+              Positioned(
+                left: startTangent.position.dx - 10,
+                top: startTangent.position.dy - 20,
+                child: const Icon(
+                  Icons.flag,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
             ...avatarWidgets,
           ],
         );
